@@ -15,7 +15,7 @@
 // (POST /post_actions), each with the token from /session/csrf.json.
 
 import type {
-  BoardInfo, BoardRef, Post, PostContext, PostDraft, PostResult, SiteContext, SitePlugin, SiteRef,
+  BoardInfo, BoardMenuCategory, BoardRef, Post, PostContext, PostDraft, PostResult, SiteContext, SitePlugin, SiteRef,
   ThreadFetchOptions, ThreadPage, ThreadRef, ThreadRow, VoteKind, VoteResult,
 } from '@romtenma/siki-site-plugin-sdk'
 
@@ -143,6 +143,19 @@ const listUrl = (board: string, page: number) => board === LATEST
   ? `${ORIGIN}/latest.json?ascending=false${page > 0 ? `&page=${page}` : ''}`
   : `${ORIGIN}/c/${board}/l/latest.json${page > 0 ? `?page=${page}` : ''}`
 
+export function toBoardMenu(categories: { id: number, name?: string, read_restricted?: boolean }[] = []): BoardMenuCategory[] {
+  const boards = [{ title: '最新トピック', url: `${ORIGIN}/latest` }]
+  const seen = new Set<number>()
+  for (const c of categories) {
+    if (!Number.isInteger(c.id) || c.id <= 0 || seen.has(c.id) || c.read_restricted) continue
+    seen.add(c.id)
+    const title = plainText(c.name ?? '')
+    if (!title) continue
+    boards.push({ title, url: `${ORIGIN}/c/${c.id}` })
+  }
+  return [{ category: SITE_TITLE, boards }]
+}
+
 const plugin: SitePlugin = {
   async resolveUrl(url: URL, ctx: SiteContext): Promise<SiteRef | null> {
     if (url.hostname !== HOST && url.hostname !== `www.${HOST}`) return null
@@ -163,6 +176,11 @@ const plugin: SitePlugin = {
   buildUrl(ref: SiteRef): string {
     if (ref.type === 'board') return ref.board === LATEST ? `${ORIGIN}/latest` : `${ORIGIN}/c/${ref.board}`
     return `${ORIGIN}/t/topic/${ref.threadkey}${ref.res && ref.res > 1 ? `/${ref.res}` : ''}`
+  },
+
+  async getBoards(ctx: SiteContext): Promise<BoardMenuCategory[]> {
+    const site = await getJson<{ categories?: { id: number, name?: string, read_restricted?: boolean }[] }>(ctx, `${ORIGIN}/site.json`)
+    return toBoardMenu(site.categories)
   },
 
   async getBoardInfo(ref: BoardRef, ctx: SiteContext): Promise<BoardInfo> {

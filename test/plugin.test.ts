@@ -220,3 +220,27 @@ test('a like sends the post id and returns the new count', async () => {
   await assert.rejects(runVote(plugin, { ...thread, res: 3, postId: '9003' }, 'up', ctx), /既にいいねしています/)
   await assert.rejects(runVote(plugin, { ...thread, res: 3 }, 'up', ctx), /id がない/)
 })
+
+test('getBoards lists latest topics and public categories from site.json', async () => {
+  const ctx = createTestContext({
+    domains,
+    routes: {
+      [`${O}/site.json`]: JSON.stringify({
+        categories: [
+          { id: 6, name: '半角二次元' },
+          { id: 7, name: '管理者専用', read_restricted: true },
+          { id: 5, name: '雑談 &amp; 交流' },
+        ],
+      }),
+    },
+  })
+  const menu = await plugin.getBoards!(ctx)
+  assert.deepEqual(menu, [{
+    category: 'にじげんピンクダーク',
+    boards: [
+      { title: '最新トピック', url: `${O}/latest` },
+      { title: '半角二次元', url: `${O}/c/6` },
+      { title: '雑談 & 交流', url: `${O}/c/5` },
+    ],
+  }])
+})

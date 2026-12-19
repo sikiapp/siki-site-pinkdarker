@@ -1,6 +1,6 @@
 {
   "name": "siki-site-pinkdarker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Siki site plugin for にじげんピンクダーク (pinkdarker.com)",
   "private": true,
   "main": "dist/index.js",
@@ -9,6 +9,7 @@
     "type": "site",
     "id": "pinkdarker",
     "apiVersion": 1,
+    "apiLevel": 2,
     "title": "にじげんピンクダーク",
     "description": "にじげんピンクダーク（PinkDark）のトピックを閲覧し、レスといいねを書き込む。書き込みにはサイトへのログインが必要",
     "domains": [
@@ -39,7 +40,7 @@
     "pack": "npm run build && siki-site pack"
   },
   "devDependencies": {
-    "@romtenma/siki-site-plugin-sdk": "^1.1.0",
+    "@romtenma/siki-site-plugin-sdk": "^1.2.0",
     "@types/node": "^20.19.43",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
